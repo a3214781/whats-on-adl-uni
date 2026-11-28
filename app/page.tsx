@@ -5,6 +5,7 @@ import { getSupabase } from "@/lib/supabase";
 import { adelaideDay, dateParts, formatTimeRange } from "@/lib/format";
 import { PendingDim } from "@/components/pending-dim";
 import { CampusPicker } from "@/components/campus-picker";
+import { EXAMPLES, MIN_REAL_EVENTS, PREVIEW_ENDS, exampleTimes } from "@/lib/examples";
 
 type EventRow = {
   id: number;
@@ -104,6 +105,8 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
   });
 
   const anyFilter = !!(f.when || f.food || f.noticket || f.campus);
+  // Holiday preview: example cards while there are few real events, switched off automatically at O'Week
+  const showPreview = upcoming.length < MIN_REAL_EVENTS && now < PREVIEW_ENDS && !anyFilter;
 
   return (
     <>
@@ -121,7 +124,16 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
         )}
       </div>
 
-      {events.length === 0 ? (
+      {showPreview && (
+        <div className="mb-4 rounded-3xl bg-sage-soft px-5 py-4 text-sage">
+          <p className="font-semibold">Launching for O&apos;Week 2027 🎉</p>
+          <p className="mt-0.5 text-sm text-sage/80">
+            Club events are quiet over the holidays. Here&apos;s a preview of how it&apos;ll look.
+          </p>
+        </div>
+      )}
+
+      {events.length === 0 && showPreview ? null : events.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-line px-6 py-12 text-center">
           <p className="text-3xl" aria-hidden>{f.food ? "🍕" : "🗓️"}</p>
           <p className="mt-3 font-semibold">{anyFilter ? "Nothing matches those filters" : "Nothing on right now"}</p>
@@ -171,6 +183,32 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
               </Link>
             </li>
           ))}
+        </ul>
+      )}
+
+      {showPreview && (
+        <ul className={`space-y-3 ${events.length ? "mt-3" : ""}`} aria-label="Example events">
+          {EXAMPLES.map((ex) => {
+            const { start, end } = exampleTimes(ex, now);
+            return (
+              <li key={ex.key} className="flex gap-4 rounded-3xl border-2 border-dashed border-line bg-white/60 p-4">
+                <DateTile start={start} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-muted">{ex.club}</p>
+                  <h2 className="mt-0.5 text-[17px] font-semibold leading-snug">{ex.title}</h2>
+                  <p className="mt-1 text-sm text-muted">{formatTimeRange(start, end)}</p>
+                  <p className="truncate text-sm text-muted">{ex.location}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-cream">Example</span>
+                    {ex.freeFood && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-peach px-2.5 py-1 text-xs font-semibold text-peach-ink">🍕 Free food</span>
+                    )}
+                    <span className="inline-flex items-center rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-muted">{ex.campus}</span>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
