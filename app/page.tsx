@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { adelaideDay, dateParts, formatTimeRange } from "@/lib/format";
 import { PendingDim } from "@/components/pending-dim";
+import { SignupCard } from "@/components/signup-card";
 import { CampusPicker } from "@/components/campus-picker";
 import { EXAMPLES, MIN_REAL_EVENTS, PREVIEW_ENDS, exampleTimes } from "@/lib/examples";
 
@@ -254,6 +255,7 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
       <Suspense fallback={<ListSkeleton />}>
         <EventsList searchParams={searchParams} />
       </Suspense>
+      <SignupCard />
     </main>
   );
 }
