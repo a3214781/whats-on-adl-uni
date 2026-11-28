@@ -1,13 +1,25 @@
-# Uni Event Website
+# What's On Adl Uni
 
-A web app that puts every Adelaide University club event in one place, so students don't have to follow  Instagram accounts to find out what's on.
+**Every Adelaide Uni club event in one place**, so students don't have to follow 30 Instagram accounts to find out what's on (or where the free food is).
 
-🔗 **Live site:** [no live site currently]
+🔗 **Live site: [whatsonadluni.com](https://whatsonadluni.com)**
+
+> Work in progress: launching for O'Week 2027.
+
+<p align="center">
+  <img src="docs/preview.png" alt="The app on a phone: the events feed, a free food event, and an event page with a ticket link" width="100%">
+</p>
+<p align="center"><sub>Mobile view with sample data: events feed · free food event · event details</sub></p>
+
+<p align="center">
+  <img src="docs/qr.png" alt="QR code linking to whatsonadluni.com" width="160"><br>
+  <sub>Scan to open it on your phone</sub>
+</p>
 
 ## Features (so far)
 
 - Events feed showing upcoming club events, sorted by date (finished events drop off automatically)
-- Free food filter
+- 🍕 Free food filter
 - Event pages with time, location, what to bring and a link to tickets
 - Mobile-first design, since students open it from QR codes around campus
 - Automated scraper that pulls club events from the AUSA website every 6 hours
