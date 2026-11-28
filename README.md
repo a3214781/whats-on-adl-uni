@@ -4,15 +4,16 @@ A web app that puts every Adelaide University club event in one place, so studen
 
 🔗 **Live site:** [no live site currently]
 
-> Work in progress: aiming to launch for O'Week 2027.
-
 ## Features (so far)
 
-- Events feed showing upcoming club events, sorted by date
+- Events feed showing upcoming club events, sorted by date (finished events drop off automatically)
+- Free food filter
+- Event pages with time, location, what to bring and a link to tickets
+- Mobile-first design, since students open it from QR codes around campus
 - Automated scraper that pulls club events from the AUSA website every 6 hours
 - Deduplication, so the same event is never saved twice
 
-**Coming next:** free food filter, event pages, uni email login, club execs posting events, and a map of cheap food spots near campus.
+**Coming next:** an AI importer that turns a club's Instagram caption into an event, more filters (category, this week), and club execs posting their own events.
 
 ## Tech stack
 
