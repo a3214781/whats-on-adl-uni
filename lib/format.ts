@@ -34,3 +34,8 @@ export function formatTimeRange(start: string, end: string | null) {
   const e = new Date(end);
   return day(s) === day(e) ? `${time(s)} – ${time(e)}` : `${time(s)} – ${day(e)}, ${time(e)}`;
 }
+
+// "2026-11-28": the calendar day in Adelaide, used to check if an event is today
+export function adelaideDay(date: string | Date) {
+  return new Date(date).toLocaleDateString("en-CA", { timeZone: TZ });
+}

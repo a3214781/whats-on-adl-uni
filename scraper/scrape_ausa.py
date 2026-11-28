@@ -44,18 +44,52 @@ MONTHS = {
 
 # Words that suggest an event has free food (a simple first version, not perfect)
 FREE_FOOD_WORDS = [
-    "free food",
-    "free pizza",
-    "free bbq",
-    "free lunch",
-    "free breakfast",
-    "free dinner",
-    "free snacks",
-    "sausage sizzle",
-    "free drinks",
-    "food provided",
-    "pizza provided",
+    "free food", "free pizza", "free bbq", "free barbecue", "free lunch",
+    "free breakfast", "free dinner", "free snacks", "free drinks", "free coffee",
+    "free sausage", "sausage sizzle", "free donuts", "free doughnuts", "free ice cream",
+    "food provided", "pizza provided", "lunch provided", "dinner provided",
+    "snacks provided", "refreshments provided", "food will be provided",
+    "food and drinks provided", "complimentary food", "complimentary drinks",
+    "food is on us", "snacks on us", "pizza on us", "free feed",
 ]
+
+# AUSA hides tags on each event like "msltypeeast" or "msltypeoff-campus"
+CAMPUS_TAGS = {
+    "east": "City East", "cityeast": "City East", "city-east": "City East",
+    "west": "City West", "citywest": "City West", "city-west": "City West",
+    "magill": "Magill", "mawsonlakes": "Mawson Lakes", "mawson-lakes": "Mawson Lakes",
+    "waite": "Waite", "roseworthy": "Roseworthy", "whyalla": "Whyalla",
+    "mountgambier": "Mount Gambier", "mount-gambier": "Mount Gambier",
+    "online": "Online", "off-campus": "Off campus",
+}
+
+# Backup: guess the campus from words in the location
+CAMPUS_WORDS = [
+    ("Online", ["online", "zoom", "microsoft teams"]),
+    ("Magill", ["magill"]),
+    ("Mawson Lakes", ["mawson lakes"]),
+    ("Waite", ["waite"]),
+    ("Roseworthy", ["roseworthy"]),
+    ("Whyalla", ["whyalla"]),
+    ("Mount Gambier", ["mount gambier", "mt gambier"]),
+    ("City West", ["city west", "west campus", "hawke building", "jeffrey smart", "pridham"]),
+    ("City East", ["city east", "east campus", "north terrace", "barr smith", "union house",
+                   "hub central", "napier", "ligertwood", "victoria dr", "rumours"]),
+]
+
+
+def detect_campus(item, location):
+    """Campus from AUSA's hidden tags first, then from the location text."""
+    for cls in item.get("class", []):
+        if cls.startswith("msltype"):
+            tag = cls[len("msltype"):]
+            if tag in CAMPUS_TAGS:
+                return CAMPUS_TAGS[tag]
+    text = (location or "").lower()
+    for campus, words in CAMPUS_WORDS:
+        if any(w in text for w in words):
+            return campus
+    return None
 
 
 # ---------- 1. Fetch ----------
@@ -173,6 +207,7 @@ def parse_events(html, today=None):
                 )
 
             description = text_of(item, "msl_event_description")
+            location = text_of(item, "msl_event_location")
             searchable = f"{title} {description or ''}".lower()
 
             events.append(
@@ -180,7 +215,9 @@ def parse_events(html, today=None):
                     "club_name": text_of(item, "msl_event_organisation"),
                     "title": title,
                     "description": description,
-                    "location": text_of(item, "msl_event_location"),
+                    "location": location,
+                    "campus": detect_campus(item, location),
+                    "is_ticketed": item.select_one(".msl_event_tickets") is not None,
                     "start_time": start.isoformat(),
                     "end_time": end.isoformat(),
                     "is_free_food": any(
