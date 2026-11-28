@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase";
+import { exampleTimes, findExample, isPreviewOn } from "@/lib/examples";
 
 export type EventDetail = {
   title: string;
@@ -11,12 +12,14 @@ export type EventDetail = {
   source: string;
   source_url: string | null;
   clubs: { name: string; instagram: string | null } | null;
+  is_example?: boolean; // a made-up preview event, not in the database
 };
 
 export const SITE_URL = "https://whatsonadluni.com";
 
 // One place to load a single event, used by the event page, its link preview and its calendar file
 export async function getEvent(id: string): Promise<EventDetail | null> {
+  if (id.startsWith("example-")) return getExample(id);
   if (!/^\d+$/.test(id)) return null; // ids are numbers
   const { data } = await getSupabase()
     .from("events")
@@ -39,7 +42,7 @@ export function calendarStamp(iso: string) {
 export function googleCalendarUrl(id: string, event: EventDetail) {
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: event.title,
+    text: event.is_example ? `Example: ${event.title}` : event.title,
     dates: `${calendarStamp(event.start_time)}/${calendarStamp(endOrDefault(event))}`,
     details: [event.clubs?.name, event.is_free_food ? "Free food!" : null, `${SITE_URL}/events/${id}`]
       .filter(Boolean)
@@ -47,4 +50,25 @@ export function googleCalendarUrl(id: string, event: EventDetail) {
     location: event.location ?? "",
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+// Example events only exist during the holiday preview; after O'Week their links 404
+function getExample(id: string): EventDetail | null {
+  const now = Date.now();
+  const ex = findExample(id);
+  if (!ex || !isPreviewOn(now)) return null;
+  const { start, end } = exampleTimes(ex, now);
+  return {
+    title: ex.title,
+    description: ex.description,
+    location: ex.location,
+    start_time: start,
+    end_time: end,
+    is_free_food: ex.freeFood,
+    id_needed: ex.idNeeded,
+    source: "example",
+    source_url: null,
+    clubs: { name: ex.club, instagram: null },
+    is_example: true,
+  };
 }

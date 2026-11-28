@@ -59,6 +59,12 @@ async function EventDetails({ params }: { params: Params }) {
 
   return (
     <article className={hasTicketLink ? "pb-36" : undefined}>
+      {event.is_example && (
+        <div className="mb-5 rounded-2xl border-2 border-dashed border-line bg-white/60 px-4 py-3 text-sm text-muted">
+          <span className="mr-2 inline-flex rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-cream">Example</span>
+          This is a made-up event to show how the app works. Real events start appearing before O&apos;Week.
+        </div>
+      )}
       {event.clubs && <p className="text-sm font-semibold text-sage">{event.clubs.name}</p>}
       <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-ink">{event.title}</h1>
 

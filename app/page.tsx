@@ -128,7 +128,7 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
         <div className="mb-4 rounded-3xl bg-sage-soft px-5 py-4 text-sage">
           <p className="font-semibold">Launching for O&apos;Week 2027 🎉</p>
           <p className="mt-0.5 text-sm text-sage/80">
-            Club events are quiet over the holidays. Here&apos;s a preview of how it&apos;ll look.
+            Club events are quiet over the holidays. Tap an example below to see how it works.
           </p>
         </div>
       )}
@@ -191,7 +191,12 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
           {EXAMPLES.map((ex) => {
             const { start, end } = exampleTimes(ex, now);
             return (
-              <li key={ex.key} className="flex gap-4 rounded-3xl border-2 border-dashed border-line bg-white/60 p-4">
+              <li key={ex.key}>
+                <Link
+                  href={`/events/${ex.key}`}
+                  className="relative flex touch-manipulation gap-4 rounded-3xl border-2 border-dashed border-line bg-white/60 p-4 transition hover:border-sage/40 active:scale-[0.98] active:bg-sand/40"
+                >
+                <PendingDim />
                 <DateTile start={start} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium text-muted">{ex.club}</p>
@@ -206,6 +211,7 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
                     <span className="inline-flex items-center rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-muted">{ex.campus}</span>
                   </div>
                 </div>
+                </Link>
               </li>
             );
           })}

@@ -22,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     `DTSTAMP:${calendarStamp(new Date().toISOString())}`,
     `DTSTART:${calendarStamp(event.start_time)}`,
     `DTEND:${calendarStamp(endOrDefault(event))}`,
-    `SUMMARY:${esc(event.title)}`,
+    `SUMMARY:${esc(event.is_example ? `Example: ${event.title}` : event.title)}`,
     `DESCRIPTION:${esc(description)}`,
     event.location ? `LOCATION:${esc(event.location)}` : null,
     `URL:${SITE_URL}/events/${id}`,

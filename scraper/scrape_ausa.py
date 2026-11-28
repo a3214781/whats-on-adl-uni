@@ -260,10 +260,24 @@ def save_events(events):
         )
         club_ids[name] = result.data[0]["id"]
 
+    # Free food can only ever be switched ON by the scraper. If you ticked it by hand
+    # in Supabase, keep it ticked even if the description doesn't mention food.
+    urls = [e["source_url"] for e in events]
+    ticked = (
+        db.table("events")
+        .select("source_url")
+        .in_("source_url", urls)
+        .eq("is_free_food", True)
+        .execute()
+    )
+    already_free_food = {r["source_url"] for r in ticked.data}
+
     rows = []
     for e in events:
         row = {k: v for k, v in e.items() if k != "club_name"}
         row["club_id"] = club_ids.get(e["club_name"])
+        if row["source_url"] in already_free_food:
+            row["is_free_food"] = True
         rows.append(row)
 
     # source_url is unique, so running the scraper twice updates events instead of duplicating them
