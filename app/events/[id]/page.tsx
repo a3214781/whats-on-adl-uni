@@ -76,7 +76,7 @@ async function EventDetails({ params }: { params: Params }) {
   const hasTicketLink = event.source === "ausa" && event.source_url;
 
   return (
-    <article className={hasTicketLink ? "pb-28" : undefined}>
+    <article className={hasTicketLink ? "pb-36" : undefined}>
       {event.clubs && <p className="text-sm font-semibold text-sage">{event.clubs.name}</p>}
       <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-ink">{event.title}</h1>
 
@@ -119,9 +119,12 @@ async function EventDetails({ params }: { params: Params }) {
             rel="noopener noreferrer"
             className="mx-auto flex h-12 max-w-xl items-center justify-center gap-2 rounded-full bg-sage text-[15px] font-semibold text-white transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
-            View on AUSA / get tickets
+            View on AUSA
             <span aria-hidden>↗</span>
           </a>
+          <p className="mx-auto mt-2 max-w-xl text-center text-xs text-muted">
+            Tickets are sold on the AUSA site. You&apos;ll need to log in there to buy them.
+          </p>
         </div>
       )}
     </article>
@@ -149,7 +152,7 @@ export default function EventPage({ params }: { params: Params }) {
       <main className="mx-auto w-full max-w-xl px-4 pb-12 pt-[calc(0.75rem+env(safe-area-inset-top,0px))]">
         <Link
           href="/"
-          className="-ml-2 mb-4 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted transition hover:text-ink"
+          className="-ml-2 mb-4 inline-flex h-11 touch-manipulation items-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted transition hover:text-ink active:bg-sand"
         >
           <span aria-hidden>←</span> All events
         </Link>

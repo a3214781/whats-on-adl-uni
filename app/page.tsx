@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { dateParts, formatTimeRange } from "@/lib/format";
+import { PendingDim } from "@/components/pending-dim";
 
 type EventRow = {
   id: number;
@@ -65,8 +66,9 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
         <li key={event.id}>
           <Link
             href={`/events/${event.id}`}
-            className="flex gap-4 rounded-3xl bg-white p-4 ring-1 ring-line transition active:scale-[0.99] hover:ring-sage/40"
+            className="relative flex touch-manipulation gap-4 rounded-3xl bg-white p-4 ring-1 ring-line transition hover:ring-sage/40 active:scale-[0.98] active:bg-sand/40"
           >
+            <PendingDim />
             <DateTile start={event.start_time} />
             <div className="min-w-0 flex-1">
               {event.clubs && <p className="truncate text-xs font-medium text-muted">{event.clubs.name}</p>}
@@ -89,13 +91,13 @@ async function EventsList({ searchParams }: { searchParams: SearchParams }) {
 // The filter buttons are plain links: "/" shows everything, "/?food=1" shows free food only
 async function Filters({ searchParams }: { searchParams: SearchParams }) {
   const { food } = await searchParams;
-  const chip = "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition";
+  const chip = "relative inline-flex h-10 touch-manipulation items-center rounded-full px-4 text-sm font-medium transition active:scale-95";
   const active = `${chip} bg-sage text-white`;
   const inactive = `${chip} bg-white text-ink ring-1 ring-line hover:ring-sage/40`;
   return (
     <nav className="mb-5 flex gap-2" aria-label="Filter events">
-      <Link href="/" className={food === "1" ? inactive : active}>All events</Link>
-      <Link href="/?food=1" className={food === "1" ? active : inactive}>🍕 Free food</Link>
+      <Link href="/" className={food === "1" ? inactive : active}>All events<PendingDim rounded="rounded-full" /></Link>
+      <Link href="/?food=1" className={food === "1" ? active : inactive}>🍕 Free food<PendingDim rounded="rounded-full" /></Link>
     </nav>
   );
 }
