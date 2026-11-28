@@ -1,23 +1,13 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSupabase } from "@/lib/supabase";
+import type { Metadata } from "next";
 import { formatEventTime } from "@/lib/format";
+import { getEvent, googleCalendarUrl, SITE_URL } from "@/lib/events";
+import { ShareButton } from "@/components/share-button";
 
 type Params = Promise<{ id: string }>;
 
-type EventDetail = {
-  title: string;
-  description: string | null;
-  location: string | null;
-  start_time: string;
-  end_time: string | null;
-  is_free_food: boolean;
-  id_needed: boolean;
-  source: string;
-  source_url: string | null;
-  clubs: { name: string; instagram: string | null } | null;
-};
 
 const iconClass = "size-5 shrink-0";
 
@@ -63,16 +53,8 @@ function DetailRow({ icon, label, children }: { icon: ReactNode; label: string; 
 
 async function EventDetails({ params }: { params: Params }) {
   const { id } = await params;
-  if (!/^\d+$/.test(id)) notFound(); // ids are numbers, anything else is a 404
-
-  const { data } = await getSupabase()
-    .from("events")
-    .select("title, description, location, start_time, end_time, is_free_food, id_needed, source, source_url, clubs(name, instagram)")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (!data) notFound();
-  const event = data as unknown as EventDetail;
+  const event = await getEvent(id);
+  if (!event) notFound(); // bad id or deleted event → 404
   const hasTicketLink = event.source === "ausa" && event.source_url;
 
   return (
@@ -103,6 +85,26 @@ async function EventDetails({ params }: { params: Params }) {
           </DetailRow>
         )}
       </div>
+
+      <div className="mt-4 flex gap-2">
+        <ShareButton title={event.title} url={`${SITE_URL}/events/${id}`} />
+        <a
+          href={`/events/${id}/calendar`}
+          className="inline-flex h-11 flex-1 touch-manipulation items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-ink ring-1 ring-line transition hover:ring-sage/40 active:scale-[0.98] active:bg-sand/40"
+        >
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-[18px]" aria-hidden>
+            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+            <path d="M3 8.5h14M7 3v3M13 3v3M10 11v3.5M8.25 12.75h3.5" strokeLinecap="round" />
+          </svg>
+          Add to calendar
+        </a>
+      </div>
+      <p className="mt-2 text-center text-xs text-muted">
+        Use Google Calendar?{" "}
+        <a href={googleCalendarUrl(id, event)} target="_blank" rel="noopener noreferrer" className="font-medium text-sage underline underline-offset-2">
+          Add it there instead
+        </a>
+      </p>
 
       {event.description && (
         <section className="mt-7">
@@ -144,6 +146,21 @@ function DetailSkeleton() {
       </div>
     </div>
   );
+}
+
+// Title + description for browser tabs and link previews (Messenger, iMessage, Instagram DMs...)
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id } = await params;
+  const event = await getEvent(id);
+  if (!event) return { title: "Event not found · What's On Adl Uni" };
+  const bits = [formatEventTime(event.start_time, event.end_time), event.location, event.is_free_food ? "🍕 Free food" : null];
+  const description = bits.filter(Boolean).join(" · ");
+  return {
+    title: `${event.title} · What's On Adl Uni`,
+    description,
+    openGraph: { title: event.title, description, url: `/events/${id}`, siteName: "What's On Adl Uni", type: "website" },
+    twitter: { card: "summary_large_image", title: event.title, description },
+  };
 }
 
 export default function EventPage({ params }: { params: Params }) {

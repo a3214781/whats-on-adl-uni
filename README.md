@@ -18,24 +18,33 @@
 
 ## Features (so far)
 
+**Finding events**
 - Events feed showing upcoming club events, sorted by date (finished events drop off automatically)
 - 🍕 Free food filter
 - Event pages with time, location, what to bring and a link to tickets
 - Mobile-first design, since students open it from QR codes around campus
+
+**Going and sharing**
+- Add to calendar: one tap on iPhone/Mac (.ics file), or Google Calendar
+- Share button that opens the phone's share sheet, so events go straight to group chats
+- Link previews: shared event links show a card with the date, title, location and a free food tag
+
+**Behind the scenes**
 - Automated scraper that pulls club events from the AUSA website every 6 hours
 - Deduplication, so the same event is never saved twice
+- Privacy-friendly analytics (Vercel Analytics) to track usage
 
-**Coming next:** an AI importer that turns a club's Instagram caption into an event, more filters (category, this week), and club execs posting their own events.
+**Coming next:** "Today" / "This week" filters, a "happening now" badge, club pages, add-to-home-screen, and an AI importer that turns a club's Instagram caption or poster into an event.
 
 ## Tech stack
 
 | Part | Tech |
 |---|---|
-| Frontend | Next.js, TypeScript, Tailwind CSS |
+| Frontend | Next.js, TypeScript, Tailwind CSS (dynamic Open Graph images with `next/og`) |
 | Database | Supabase (Postgres) with row level security |
 | Scraper | Python (requests, BeautifulSoup) |
 | Automation | GitHub Actions (runs the scraper on a schedule) |
-| Hosting | Vercel |
+| Hosting | Vercel (custom domain, Vercel Analytics) |
 
 ## How it works
 
