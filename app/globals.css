@@ -1,26 +1,30 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Colour palette: warm, calm and inviting */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-cream: #fbf7f0;   /* page background */
+  --color-sand: #f1e9dc;    /* soft surfaces, skeletons */
+  --color-line: #e7ddcd;    /* borders */
+  --color-ink: #2b2622;     /* main text (warm charcoal, not black) */
+  --color-muted: #7a6f64;   /* secondary text */
+  --color-sage: #2f6f62;    /* primary: buttons, links, active chips */
+  --color-sage-soft: #e3efe9;
+  --color-peach: #fde6d2;   /* free food highlight */
+  --color-peach-ink: #9a4a1c;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  /* Always light for now, so iPhones in dark mode don't turn the page black */
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
