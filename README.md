@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Uni Event Website
 
-## Getting Started
+A web app that puts every Adelaide University club event in one place, so students don't have to follow  Instagram accounts to find out what's on.
 
-First, run the development server:
+🔗 **Live site:** [no live site currently]
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> Work in progress: aiming to launch for O'Week 2027.
+
+## Features (so far)
+
+- Events feed showing upcoming club events, sorted by date
+- Automated scraper that pulls club events from the AUSA website every 6 hours
+- Deduplication, so the same event is never saved twice
+
+**Coming next:** free food filter, event pages, uni email login, club execs posting events, and a map of cheap food spots near campus.
+
+## Tech stack
+
+| Part | Tech |
+|---|---|
+| Frontend | Next.js, TypeScript, Tailwind CSS |
+| Database | Supabase (Postgres) with row level security |
+| Scraper | Python (requests, BeautifulSoup) |
+| Automation | GitHub Actions (runs the scraper on a schedule) |
+| Hosting | Vercel |
+
+## How it works
+
+```
+AUSA website → Python scraper → Supabase database → Next.js website
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. A GitHub Action runs `scraper/scrape_ausa.py` every 6 hours.
+2. The scraper downloads the AUSA club events page and extracts each event's title, club, date, time and location.
+3. It saves them to Supabase using an upsert on the event's URL, so re-running it updates events instead of duplicating them.
+4. The website reads events from the same database and displays them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The database structure is version-controlled as SQL migrations in `supabase/migrations/`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Running locally
 
-## Learn More
+```bash
+# Website
+npm install
+npm run dev        # needs .env.local with the Supabase URL and publishable key
 
-To learn more about Next.js, take a look at the following resources:
+# Scraper
+cd scraper
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+python scrape_ausa.py --dry-run   # needs .env with the Supabase URL and secret key
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Author
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Alessio Fantasia, Computer Science (AI & ML) student at Adelaide University.
